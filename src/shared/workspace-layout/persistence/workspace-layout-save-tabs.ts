@@ -102,6 +102,7 @@ export function saveTabBarEntry(
     sortOrder: placement.sortOrder,
     createdAt: tab.createdAt,
     ...pickStoredFields(tab, ['isPreview', 'agentSessionAgent']),
+    ...(tab.kind !== 'terminal' ? pickStoredFields(tab, ['guestOf']) : {}),
     ...(lastFocusedAt !== undefined ? { lastFocusedAt } : {})
   }
 }

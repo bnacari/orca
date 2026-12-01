@@ -27,6 +27,8 @@ export type TabContentType =
   | 'simulator'
   /** A bot group's room; its entity is the group id. */
   | 'room'
+  /** A terminal pane owned by another workspace, shown here. */
+  | 'terminal-guest'
 
 export type WorkspaceVisibleTabType =
   | 'terminal'
@@ -56,12 +58,16 @@ export const TAB_CONTENT_TRAITS: Record<
   browser: { renderableWithoutRecord: false, visibleType: 'browser' },
   simulator: { renderableWithoutRecord: true, visibleType: 'simulator' },
   // A room is a chat surface, shown where an agent chat is.
-  room: { renderableWithoutRecord: true, visibleType: 'agent-session' }
+  room: { renderableWithoutRecord: true, visibleType: 'agent-session' },
+  // The pane lives in its owner's layout; this tab holds only the reference.
+  'terminal-guest': { renderableWithoutRecord: true, visibleType: 'terminal' }
 }
 
 export function toVisibleTabType(contentType: TabContentType): WorkspaceVisibleTabType {
   return TAB_CONTENT_TRAITS[contentType].visibleType
 }
+
+export type TerminalGuestRef = { workspace: string; tabId: string; leafId: string; ptyId: string }
 
 export type Tab = {
   id: string // UUID for terminals, filePath for editors (preserves current convention)
@@ -84,6 +90,8 @@ export type Tab = {
   isPinned?: boolean // pinned tabs survive "close others"
   /** Provider backing a structured agent-session tab. */
   agentSessionAgent?: AgentType
+  /** The terminal pane a `terminal-guest` tab shows. */
+  guestOf?: TerminalGuestRef
   /** Chat overlays retain the mounted terminal; missing/legacy mode uses raw xterm. */
   viewMode?: 'terminal' | 'chat'
   /** Timestamp when the tab was last focused / activated by the user. */

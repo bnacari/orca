@@ -12,7 +12,8 @@ export const tabContentTypeSchema = lazyZodSchema(() =>
     'agent-session',
     'browser',
     'simulator',
-    'room'
+    'room',
+    'terminal-guest'
   ])
 )
 
