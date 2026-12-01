@@ -99,6 +99,7 @@ export type WindowLayoutCommand =
     }
   | { type: 'openBrowserPage' | 'closeBrowserPage'; browserTabId: string; pageId: string }
   | Omit<CommandOf<'replaceTabContent'>, 'workspace'>
+  | Omit<CommandOf<'openTerminalGuestTab'>, 'workspace'>
   | {
       type: 'setBrowserTabProfile'
       browserTabId: string
@@ -157,11 +158,7 @@ export type WindowLayoutCommand =
       groupId: string
       file?: LayoutEditorFile
     }
-  | {
-      type: 'renameEditorFiles'
-      renames: CommandOf<'renameEditorFiles'>['renames']
-      alsoIn?: CommandOf<'renameEditorFiles'>['alsoIn']
-    }
+  | Omit<CommandOf<'renameEditorFiles'>, 'workspace'>
   | {
       type: 'sleep'
       tabId: string
@@ -211,6 +208,7 @@ function drawnTabHolds(worktreeId: string, command: WindowLayoutCommand): DrawnT
     case 'setBrowserTabProfile':
     case 'openAgentSessionTab':
     case 'openSimulatorTab':
+    case 'openTerminalGuestTab':
     case 'openRoomTab':
     case 'openEditorTab':
     case 'promotePreviewTab':

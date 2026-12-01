@@ -1,0 +1,72 @@
+// Window entry point for a guest tab. Main's host and WSL refusals apply first; a twin or paired workspace draws as today.
+
+import { useAppStore } from '@/store/index'
+import { sendLayoutCommandToOwner } from '@/runtime/workspace-layout/commands/layout-owner-command'
+import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
+import type { TerminalGuestRef } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
+import { planTerminalGuestOpen } from './terminal-guest-tab-plan'
+
+function surfaceGuestTab(worktreeId: string, tabId: string): void {
+  const store = useAppStore.getState()
+  store.activateTab(tabId)
+  store.setActiveTabType('terminal-guest', worktreeId)
+  const groupId = store.getTab(tabId)?.groupId
+  if (groupId) {
+    store.focusGroup(worktreeId, groupId)
+  }
+}
+
+function showGuestTab(worktreeId: string, guestOf: TerminalGuestRef, tabId: string, label: string) {
+  const store = useAppStore.getState()
+  const plan = planTerminalGuestOpen(
+    worktreeId,
+    store.unifiedTabsByWorktree[worktreeId] ?? [],
+    guestOf
+  )
+  if (plan.kind === 'refuse') {
+    return
+  }
+  if (plan.kind === 'show') {
+    surfaceGuestTab(worktreeId, plan.tabId)
+    return
+  }
+  store.createUnifiedTab(worktreeId, 'terminal-guest', {
+    id: tabId,
+    label,
+    guestOf,
+    activate: true
+  })
+  surfaceGuestTab(worktreeId, tabId)
+}
+
+/** Opens (or activates the existing) guest tab for `guestOf` in `worktreeId`. Returns the tab id it will show, or null when refused here. */
+export function openTerminalGuestTab(
+  worktreeId: string,
+  guestOf: TerminalGuestRef,
+  label = 'Terminal'
+): string | null {
+  const store = useAppStore.getState()
+  const plan = planTerminalGuestOpen(
+    worktreeId,
+    store.unifiedTabsByWorktree[worktreeId] ?? [],
+    guestOf
+  )
+  if (plan.kind === 'refuse') {
+    return null
+  }
+  if (plan.kind === 'show') {
+    surfaceGuestTab(worktreeId, plan.tabId)
+    return plan.tabId
+  }
+  const newTabId = createBrowserUuid()
+  const draw = (): void => showGuestTab(worktreeId, guestOf, newTabId, label)
+  const sent = sendLayoutCommandToOwner(
+    worktreeId,
+    { type: 'openTerminalGuestTab', newTabId, guestOf },
+    { apply: draw, asToday: draw }
+  )
+  if (!sent) {
+    draw()
+  }
+  return newTabId
+}
