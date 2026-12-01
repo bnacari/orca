@@ -31,7 +31,6 @@ import type { LayoutEditorView } from '../../../../../shared/workspace-layout/ed
 import type { EditorTabContentType } from '@/store/slices/editor/tabs/editor-tab-content-type'
 import type {
   CommandOf,
-  EditorFileRename,
   GroupSide,
   LayoutApplyReply,
   LayoutCommandResult,
@@ -160,8 +159,8 @@ export type WindowLayoutCommand =
     }
   | {
       type: 'renameEditorFiles'
-      renames: EditorFileRename[]
-      alsoIn?: { workspace: string; renames: EditorFileRename[] }[]
+      renames: CommandOf<'renameEditorFiles'>['renames']
+      alsoIn?: CommandOf<'renameEditorFiles'>['alsoIn']
     }
   | {
       type: 'sleep'

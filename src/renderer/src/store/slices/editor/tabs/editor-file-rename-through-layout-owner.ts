@@ -10,7 +10,7 @@ import {
   framesShowTabRekeys,
   type TabRekey
 } from '@/runtime/workspace-layout/intents/layout-owner-content-rekeys'
-import type { EditorFileRename } from '../../../../../../shared/workspace-layout/workspace-layout-command-types'
+import type { EditorFileRename } from '../../../../../../shared/workspace-layout/editor-tabs/layout-editor-view'
 import type { AppState } from '../../../types'
 import type { EditorGet, EditorSet } from '../types/editor-set-get'
 import type { OpenFile } from '../types/open-file'

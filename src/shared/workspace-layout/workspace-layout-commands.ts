@@ -28,6 +28,7 @@ import {
 } from './commands/workspace-layout-group-commands'
 import { renameEditorFiles } from './editor-tabs/workspace-layout-editor-rekey'
 import { openSimulatorTab } from './commands/workspace-layout-simulator-tab'
+import { openTerminalGuestTab } from './commands/workspace-layout-terminal-guest-tab'
 import { updateLegacyPersistence } from './persistence/workspace-layout-legacy-persistence'
 import { runDroppedLeafStep } from './commands/workspace-layout-dropped-leaves'
 import type { WorkspaceLayoutModel } from './workspace-layout-model'
@@ -60,6 +61,7 @@ const CREATES_WORKSPACE = new Set<LayoutCommand['type']>([
   'openBrowserTab',
   'openAgentSessionTab',
   'openSimulatorTab',
+  'openTerminalGuestTab',
   'openRoomTab'
 ])
 
@@ -155,6 +157,8 @@ function applyCommand(
       return openInNewGroup(model, command, (next) => openEditorTab(next, command, context))
     case 'openSimulatorTab':
       return openInNewGroup(model, command, (next) => openSimulatorTab(next, command, context))
+    case 'openTerminalGuestTab':
+      return openTerminalGuestTab(model, command, context)
     case 'promotePreviewTab':
       return promotePreviewTab(model, command)
     case 'moveTabToWorkspace':

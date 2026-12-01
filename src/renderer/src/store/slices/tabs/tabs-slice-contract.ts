@@ -41,6 +41,7 @@ export type TabsSlice = {
         | 'entityId'
         | 'executionHostId'
         | 'agentSessionAgent'
+        | 'guestOf'
         | 'label'
         | 'generatedLabel'
         | 'quickCommandLabel'

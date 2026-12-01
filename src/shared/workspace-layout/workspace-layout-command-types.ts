@@ -6,7 +6,7 @@ import type { LiveTerminalAdoption } from './commands/workspace-layout-terminal-
 import type { SleepingAgentSessionRecord } from '../agent-session/lifecycle/agent-session-resume'
 import type { AgentType } from '../agent-status/contracts/agent-status-types'
 import type { AiVaultSessionTitle } from '../ai-vault/contracts/ai-vault-session-title'
-import type { TabContentType, TabGroupLayoutNode } from './tab-groups/tab-types'
+import type { TabContentType, TabGroupLayoutNode, TerminalGuestRef } from './tab-groups/tab-types'
 import type {
   TerminalGrid,
   TerminalPaneLayoutNode,
@@ -15,7 +15,7 @@ import type {
 import type { PaneSide } from './terminal-topology/terminal-pane-tree'
 import type { SplitRatioIntent } from './tab-groups/split-ratio-intents'
 import type { PaneOutcomeChanges } from './commands/workspace-layout-pane-outcomes'
-import type { LayoutEditorView } from './editor-tabs/layout-editor-view'
+import type { EditorFileRename, LayoutEditorView } from './editor-tabs/layout-editor-view'
 import type * as LayoutModel from './workspace-layout-model'
 
 type On = { workspace: string }
@@ -166,6 +166,12 @@ export type LayoutCommand =
       createdAt?: number
       split?: NewGroupSplit
     })
+  | (On &
+      DrawnTabPlacement & {
+        type: 'openTerminalGuestTab'
+        newTabId: string
+        guestOf: TerminalGuestRef
+      })
   | (On & {
       type: 'moveTabToWorkspace'
       /** The workspace that owns the tabs' file, as the window resolved it; same partition. */
@@ -257,15 +263,6 @@ export type DefaultTerminalTab = {
 }
 
 export type CommandOf<T extends LayoutCommand['type']> = Extract<LayoutCommand, { type: T }>
-
-/** One open file the window renamed or moved; `record` when it is an edit-mode file. */
-export type EditorFileRename = {
-  fileId: string
-  newFileId: string
-  record?: { fromFilePath: string; file: LayoutModel.LayoutEditorFile }
-  /** A non-plain tab's view under the file's new path. */
-  view?: LayoutEditorView
-}
 
 export type GroupSide = 'left' | 'right' | 'up' | 'down'
 
