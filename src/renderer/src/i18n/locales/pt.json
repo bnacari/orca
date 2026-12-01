@@ -25988,7 +25988,11 @@
     },
     "guest": {
       "ended": "Terminal encerrado",
-      "closeTab": "Fechar aba"
+      "closeTab": "Fechar aba",
+      "refusedRemoteHost": "Não foi possível exibir este terminal lá: um dos workspaces roda em um host remoto.",
+      "refusedOtherHost": "Não foi possível exibir este terminal lá: os workspaces rodam em hosts diferentes.",
+      "refusedWslMove": "Não foi possível exibir este terminal lá enquanto uma migração do WSL está em andamento.",
+      "refused": "Não foi possível exibir este terminal nesse workspace."
     }
   },
   "fileExplorer": {

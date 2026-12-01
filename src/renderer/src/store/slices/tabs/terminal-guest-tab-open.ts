@@ -1,10 +1,35 @@
 // Window entry point for a guest tab. Main's host and WSL refusals apply first; a twin or paired workspace draws as today.
 
+import { toast } from 'sonner'
+import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import { sendLayoutCommandToOwner } from '@/runtime/workspace-layout/commands/layout-owner-command'
+import type { WindowRefusalCode } from '@/runtime/workspace-layout/commands/layout-apply-send'
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
 import type { TerminalGuestRef } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import { planTerminalGuestOpen } from './terminal-guest-tab-plan'
+
+function guestRefusalMessage(code: WindowRefusalCode): string {
+  if (code === 'host_not_owned') {
+    return translate(
+      'terminal.guest.refusedRemoteHost',
+      "Can't show this terminal there: one of the workspaces runs on a remote host."
+    )
+  }
+  if (code === 'other_partition') {
+    return translate(
+      'terminal.guest.refusedOtherHost',
+      "Can't show this terminal there: the workspaces run on different hosts."
+    )
+  }
+  if (code === 'wsl_move_in_progress') {
+    return translate(
+      'terminal.guest.refusedWslMove',
+      "Can't show this terminal there while a WSL move is in progress."
+    )
+  }
+  return translate('terminal.guest.refused', "Couldn't show this terminal in that workspace.")
+}
 
 function surfaceGuestTab(worktreeId: string, tabId: string): void {
   const store = useAppStore.getState()
@@ -63,7 +88,7 @@ export function openTerminalGuestTab(
   const sent = sendLayoutCommandToOwner(
     worktreeId,
     { type: 'openTerminalGuestTab', newTabId, guestOf },
-    { apply: draw, asToday: draw }
+    { apply: draw, asToday: draw, refused: (code) => toast.error(guestRefusalMessage(code)) }
   )
   if (!sent) {
     draw()

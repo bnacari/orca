@@ -25804,7 +25804,11 @@
     },
     "guest": {
       "ended": "Terminal ended",
-      "closeTab": "Close tab"
+      "closeTab": "Close tab",
+      "refusedRemoteHost": "Can't show this terminal there: one of the workspaces runs on a remote host.",
+      "refusedOtherHost": "Can't show this terminal there: the workspaces run on different hosts.",
+      "refusedWslMove": "Can't show this terminal there while a WSL move is in progress.",
+      "refused": "Couldn't show this terminal in that workspace."
     }
   },
   "fileExplorer": {
