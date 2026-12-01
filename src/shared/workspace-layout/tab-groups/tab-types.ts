@@ -36,6 +36,7 @@ export type WorkspaceVisibleTabType =
   | 'agent-session'
   | 'browser'
   | 'simulator'
+  | 'terminal-guest'
 export type CtrlTabOrderMode = 'mru' | 'sequential'
 
 /** What each tab kind is, in one place, so a new kind must state every trait. */
@@ -59,8 +60,8 @@ export const TAB_CONTENT_TRAITS: Record<
   simulator: { renderableWithoutRecord: true, visibleType: 'simulator' },
   // A room is a chat surface, shown where an agent chat is.
   room: { renderableWithoutRecord: true, visibleType: 'agent-session' },
-  // The pane lives in its owner's layout; this tab holds only the reference.
-  'terminal-guest': { renderableWithoutRecord: true, visibleType: 'terminal' }
+  // Own visible type: no terminal record or pane tree backs it, so terminal, editor and agent consumers must not match it.
+  'terminal-guest': { renderableWithoutRecord: true, visibleType: 'terminal-guest' }
 }
 
 export function toVisibleTabType(contentType: TabContentType): WorkspaceVisibleTabType {

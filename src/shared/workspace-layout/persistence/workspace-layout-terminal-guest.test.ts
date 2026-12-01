@@ -5,6 +5,7 @@ import type { Tab } from '../tab-groups/tab-types'
 import { loadWorkspaceLayoutWithoutReport } from './workspace-layout-load'
 import { nameBasedLoadContext } from './workspace-layout-minted-ids'
 import { saveWorkspaceLayout } from './workspace-layout-save'
+import { workspaceSessionStateSchema } from '../../workspace-session/workspace-session-schema'
 
 describe('terminal-guest tab', () => {
   it('guestOf survives save and load', () => {
@@ -41,9 +42,10 @@ describe('terminal-guest tab', () => {
       activeGroupIdByWorktree: {}
     }
 
+    const parsed = workspaceSessionStateSchema.parse(session)
     const loaded = loadWorkspaceLayoutWithoutReport(
       LOCAL_EXECUTION_HOST_ID,
-      session,
+      parsed,
       nameBasedLoadContext()
     )
     const saved = saveWorkspaceLayout(loaded)

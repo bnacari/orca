@@ -135,6 +135,9 @@ export function toVisibleTabType(tab: Tab): WebSessionTabsSyncState['activeTabTy
   if (toContentVisibleTabType(tab.contentType) === 'agent-session') {
     return 'agent-session'
   }
+  if (tab.contentType === 'terminal-guest') {
+    return 'terminal-guest'
+  }
   if (tab.contentType === 'browser' || tab.contentType === 'terminal') {
     return tab.contentType
   }
