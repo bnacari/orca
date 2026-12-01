@@ -54,6 +54,8 @@ export function usePreviewTerminalConnection(options: PreviewTerminalConnectionO
     let disposed = false
     let isGone = false
     let isDisplaced = false
+    // The displacing view's claim replaced this one's in main; its unsubscribe released it.
+    let claimLostToDisplacement = false
     let standalone: StandaloneTerminal | null = null
     let terminal: Terminal | null = null
     let gridClaim: ReturnType<typeof createPreviewGridClaim> | null = null
@@ -174,6 +176,13 @@ export function usePreviewTerminalConnection(options: PreviewTerminalConnectionO
         // Queue behind every replay write so replacement never clears a half-parsed frame.
         writeReplayed('', () => void setup(true))
       }
+      // A take-over ('Show here' or the displacing view freeing it) re-claims with a fresh claim, since the old one dedupes this grid.
+      if (claimLostToDisplacement) {
+        claimLostToDisplacement = false
+        if (!created) {
+          replaceGridClaim()
+        }
+      }
       boxFit.schedule()
       scheduleGridClaim()
       if (created || optionsRef.current.focusOnReplay === 'always') {
@@ -245,6 +254,7 @@ export function usePreviewTerminalConnection(options: PreviewTerminalConnectionO
     const viewer: PreviewStreamViewer = {
       onDisplaced: () => {
         isDisplaced = true
+        claimLostToDisplacement = true
         refreshAgain = false
         pendingLivePayloads.length = 0
         if (retryTimer) {
