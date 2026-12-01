@@ -25799,6 +25799,10 @@
       "decline": "No thanks",
       "failed": "Could not turn on Claude Code theme sync",
       "failedDescription": "Turn it on in Settings."
+    },
+    "guest": {
+      "ended": "Terminal ended",
+      "closeTab": "Close tab"
     }
   },
   "fileExplorer": {

@@ -25983,6 +25983,10 @@
       "decline": "Não, obrigado",
       "failed": "Não foi possível ativar a sincronização de tema do Claude Code",
       "failedDescription": "Ative-a nas Configurações."
+    },
+    "guest": {
+      "ended": "Terminal encerrado",
+      "closeTab": "Fechar aba"
     }
   },
   "fileExplorer": {

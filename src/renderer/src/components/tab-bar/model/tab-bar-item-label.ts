@@ -20,7 +20,7 @@ export function tabItemLabel(
   if (item.type === 'agent-session') {
     return savedName ?? item.data.label
   }
-  if (item.type === 'room') {
+  if (item.type === 'room' || item.type === 'terminal-guest') {
     return item.data.customLabel ?? item.data.label
   }
   if (item.type === 'simulator') {

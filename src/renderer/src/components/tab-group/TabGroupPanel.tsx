@@ -12,7 +12,8 @@ import {
   toVisibleTabType,
   type Tab,
   type TabContentType,
-  type TabGroup
+  type TabGroup,
+  type TerminalGuestRef
 } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { isStructuredTab } from '../../../../shared/agent-session/view/structured-agent-session-tab'
 import { useEditorGroupFileDropOwner } from '../editor/file-drop/use-editor-group-file-drop-owner'
@@ -26,6 +27,7 @@ import { TabGroupEditorSlot } from './TabGroupEditorSlot'
 import { useIsQuickCommandEditorOpen } from '../tab-bar/quick-commands/quick-command-editor-presence'
 import { captureWorkspaceEmptiedReaction } from '../../lib/workspace/tabs/close/workspace-emptied-reaction'
 import { dispatchWorkspaceTabCommand } from '@/lib/workspace/tabs/workspace-tab-commands'
+import { TerminalGuestPane } from '../terminal-pane/guest/TerminalGuestPane'
 
 const EMPTY_GROUPS: readonly TabGroup[] = []
 const EMPTY_UNIFIED_TABS: readonly Tab[] = []
@@ -37,6 +39,7 @@ type TabGroupBodyState = {
   activeTabEntityId: string | null
   activeTabContentType: TabContentType | null
   activeTabIsStructured: boolean
+  activeTabGuestOf: TerminalGuestRef | null
   showsSplitLanding: boolean
 }
 
@@ -83,6 +86,8 @@ export function createTabGroupBodyStateSelector(): (
     const activeTabContentType = activeTab?.contentType ?? null
     const activeTabIsStructured =
       activeTab !== undefined && (isStructuredTab(activeTab) || activeTab.contentType === 'room')
+    const activeTabGuestOf =
+      activeTab?.contentType === 'terminal-guest' ? (activeTab.guestOf ?? null) : null
     const showsSplitLanding = isSplitLandingGroup(state, worktreeId, group)
     if (
       last &&
@@ -90,6 +95,7 @@ export function createTabGroupBodyStateSelector(): (
       last.activeTabEntityId === activeTabEntityId &&
       last.activeTabContentType === activeTabContentType &&
       last.activeTabIsStructured === activeTabIsStructured &&
+      last.activeTabGuestOf === activeTabGuestOf &&
       last.showsSplitLanding === showsSplitLanding
     ) {
       return last
@@ -99,6 +105,7 @@ export function createTabGroupBodyStateSelector(): (
       activeTabEntityId,
       activeTabContentType,
       activeTabIsStructured,
+      activeTabGuestOf,
       showsSplitLanding
     }
     return last
@@ -145,6 +152,7 @@ export default function TabGroupPanel({
     activeTabEntityId,
     activeTabContentType,
     activeTabIsStructured,
+    activeTabGuestOf,
     showsSplitLanding
   } = useAppStore((state) => selectBodyState(state, worktreeId, groupId))
   // Keep the strip mounted only while visible or while its quick-command dialog is open.
@@ -280,6 +288,15 @@ export default function TabGroupPanel({
               attachEditorFileDropOwner={attachEditorFileDropOwner}
             />
           )}
+
+        {isVisible && activeTabId && activeTabGuestOf ? (
+          <TerminalGuestPane
+            key={activeTabId}
+            tabId={activeTabId}
+            guestOf={activeTabGuestOf}
+            focused={isFocused}
+          />
+        ) : null}
 
         {isVisible && showsSplitLanding ? (
           <SplitPaneLanding

@@ -103,7 +103,9 @@ export function TabGroupHeaderStrip({
               activeTabId={
                 activeTab?.contentType === 'terminal'
                   ? activeTab.entityId
-                  : activeTab && toVisibleTabType(activeTab.contentType) === 'agent-session'
+                  : activeTab &&
+                      (toVisibleTabType(activeTab.contentType) === 'agent-session' ||
+                        activeTab.contentType === 'terminal-guest')
                     ? activeTab.id
                     : null
               }
@@ -118,7 +120,8 @@ export function TabGroupHeaderStrip({
                 if (
                   item?.contentType === 'terminal' ||
                   item?.contentType === 'agent-session' ||
-                  item?.contentType === 'room'
+                  item?.contentType === 'room' ||
+                  item?.contentType === 'terminal-guest'
                 ) {
                   commands.closeItem(item.id)
                   return

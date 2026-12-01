@@ -6,10 +6,10 @@ import type { TabBarProps } from '../tab-bar-props'
 import {
   buildOrderedTabItems,
   buildTabDropIndicators,
-  buildTabStripLayoutKey,
   findActiveVisibleTabId,
   type TabBarItem
 } from './tab-bar-item-model'
+import { buildTabStripLayoutKey } from './tab-strip-layout-key'
 import type { DropIndicator } from '../strip/drop-indicator'
 import type { HoveredTabInsertion } from '../../tab-group/drag/tab-insertion'
 import { sameStringArray } from '@/runtime/web-session-tabs-sync/snapshots/state-equality-core'
@@ -87,6 +87,13 @@ export function useTabBarItemProjection({
         .map((tab) => tab.id),
     [unifiedTabs, resolvedGroupId]
   )
+  const guestTabIds = useMemo(
+    () =>
+      unifiedTabs
+        .filter((tab) => tab.groupId === resolvedGroupId && tab.contentType === 'terminal-guest')
+        .map((tab) => tab.id),
+    [unifiedTabs, resolvedGroupId]
+  )
   const agentSessionTabIds = useMemo(
     () => agentSessionTabs?.map((tab) => tab.id) ?? [],
     [agentSessionTabs]
@@ -100,6 +107,7 @@ export function useTabBarItemProjection({
         browserTabIds,
         simulatorTabIds,
         roomTabIds,
+        guestTabIds,
         agentSessionTabIds,
         terminalMap,
         editorMap,
@@ -114,6 +122,7 @@ export function useTabBarItemProjection({
       browserTabIds,
       simulatorTabIds,
       roomTabIds,
+      guestTabIds,
       agentSessionTabIds,
       terminalMap,
       editorMap,
