@@ -1,4 +1,5 @@
-import { useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import type { Terminal } from '@xterm/xterm'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
@@ -11,7 +12,13 @@ import { terminalPreviewUnavailableMessage } from '@/components/dashboard/termin
 import { isRemoteRuntimePtyId } from '../../../../../shared/remote-runtime/remote-runtime-pty-id'
 import { parseAppSshPtyId } from '../../../../../shared/remote-runtime/ssh/ssh-pty-id'
 import type { TerminalGuestRef } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
-import { useTerminalGuestStream } from './use-terminal-guest-stream'
+import { terminalPreviewApiFor } from '@/components/dashboard/terminal-preview/transport/terminal-preview-api'
+import { usePreviewTerminalAppearance } from '@/components/dashboard/terminal-preview/use-preview-terminal-appearance'
+import { usePreviewTerminalConnection } from '@/components/dashboard/terminal-preview/use-preview-terminal-connection'
+import { PreviewStreamDisplacedNotice } from '@/components/dashboard/terminal-preview/PreviewStreamDisplacedNotice'
+
+const SNAPSHOT_SCROLLBACK_ROWS = 1000
+const BUFFER_SCROLLBACK_ROWS = 1000
 
 /** A live view of another workspace's terminal pane; the origin keeps the process. */
 export function TerminalGuestPane({
@@ -25,6 +32,8 @@ export function TerminalGuestPane({
 }): React.JSX.Element {
   const t = useTranslate()
   const containerRef = useRef<HTMLDivElement>(null)
+  const terminalRef = useRef<Terminal | null>(null)
+  const focusedRef = useRef(focused)
   // A restored or restarted origin pane gets a new PTY id in the same leaf; follow it to relink.
   const ptyId = useAppStore(
     (state) =>
@@ -34,7 +43,41 @@ export function TerminalGuestPane({
     const worktree = findWorktreeById(state, guestOf.workspace)
     return worktree ? getWorktreeAttachmentLabel(worktree) : null
   })
-  const { ended, background } = useTerminalGuestStream({ ptyId, focused, containerRef })
+  const appearance = usePreviewTerminalAppearance(terminalRef)
+  const background = appearance.terminalTheme?.background
+  useLayoutEffect(() => {
+    focusedRef.current = focused
+  }, [focused])
+  const {
+    gone: ended,
+    displaced,
+    takeOver,
+    reclaimGrid
+  } = usePreviewTerminalConnection({
+    ptyId,
+    containerRef,
+    terminalRef,
+    appearance,
+    snapshotScrollbackRows: SNAPSHOT_SCROLLBACK_ROWS,
+    bufferScrollbackRows: BUFFER_SCROLLBACK_ROWS,
+    terminalInput: null,
+    // The origin pane stays the PTY's owner; an unfocused guest must never type into it.
+    sendInput: (data) => focusedRef.current && terminalPreviewApiFor(ptyId).input(ptyId, data),
+    // Resyncs keep DOM focus where the user left it, such as a tab rename field.
+    focusOnReplay: 'create',
+    // Only the focused view sizes the PTY; others scale what they receive.
+    shouldClaimGrid: () => focusedRef.current,
+    followPtyLifecycle: true
+  })
+  // A fresh claim per focus gain: claims dedupe by grid, and the host may have reclaimed it since.
+  useEffect(() => {
+    if (!focused) {
+      terminalRef.current?.blur()
+      return
+    }
+    reclaimGrid()
+    terminalRef.current?.focus()
+  }, [focused, reclaimGrid])
   const remote = isRemoteRuntimePtyId(ptyId) || parseAppSshPtyId(ptyId) !== null
 
   const closeTab = (): void => {
@@ -70,6 +113,7 @@ export function TerminalGuestPane({
           </Button>
         </div>
       ) : null}
+      {displaced && !ended ? <PreviewStreamDisplacedNotice onTakeOver={takeOver} /> : null}
       <div
         aria-hidden={ended || undefined}
         className={cn('flex h-full w-full items-end overflow-hidden', ended && 'invisible')}

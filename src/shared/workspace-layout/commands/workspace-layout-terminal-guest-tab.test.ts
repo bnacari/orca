@@ -34,14 +34,27 @@ function open(
   workspace: string,
   newTabId: string,
   ptyId: string,
-  originWorkspace = ORIGIN
+  originWorkspace = ORIGIN,
+  leafId = 'leaf-o'
 ): CommandOf<'openTerminalGuestTab'> {
   return {
     type: 'openTerminalGuestTab',
     workspace,
     newTabId,
-    guestOf: { workspace: originWorkspace, tabId: 'tab-o', leafId: 'leaf-o', ptyId }
+    guestOf: { workspace: originWorkspace, tabId: 'tab-o', leafId, ptyId }
   }
+}
+
+function openTwice(second: CommandOf<'openTerminalGuestTab'>) {
+  const first = applyLayoutCommand(model([ORIGIN, DEST]), open(DEST, 'guest-1', 'pty-1'), context())
+  if (!first.ok) {
+    throw new Error('first open refused')
+  }
+  const next = applyLayoutCommand(first.model, second, context())
+  if (!next.ok) {
+    throw new Error('second open refused')
+  }
+  return next
 }
 
 describe('openTerminalGuestTab', () => {
@@ -59,20 +72,20 @@ describe('openTerminalGuestTab', () => {
     expect(result).toEqual({ ok: false, code: 'workspace_not_found' })
   })
 
-  it('dedupes by ptyId', () => {
-    const first = applyLayoutCommand(
-      model([ORIGIN, DEST]),
-      open(DEST, 'guest-1', 'pty-1'),
-      context()
-    )
-    if (!first.ok) {
-      throw new Error('first open refused')
-    }
-    const second = applyLayoutCommand(first.model, open(DEST, 'guest-2', 'pty-1'), context())
-    if (!second.ok) {
-      throw new Error('second open refused')
-    }
+  it('dedupes by origin pane', () => {
+    const second = openTwice(open(DEST, 'guest-2', 'pty-1'))
     expect(second.model.workspaces[DEST]?.tabs.map((tab) => tab.id)).toEqual(['guest-1'])
     expect(second.result.tabId).toBe('guest-1')
+  })
+
+  it('dedupes the same leaf after its pty id changed', () => {
+    const second = openTwice(open(DEST, 'guest-2', 'pty-restarted'))
+    expect(second.model.workspaces[DEST]?.tabs.map((tab) => tab.id)).toEqual(['guest-1'])
+    expect(second.result.tabId).toBe('guest-1')
+  })
+
+  it('opens a second guest for another leaf', () => {
+    const second = openTwice(open(DEST, 'guest-2', 'pty-2', ORIGIN, 'leaf-other'))
+    expect(second.model.workspaces[DEST]?.tabs.map((tab) => tab.id)).toEqual(['guest-1', 'guest-2'])
   })
 })

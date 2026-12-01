@@ -181,6 +181,7 @@ export function buildMobileSessionGroupProjection(
   const tabGroups: RuntimeMobileSessionTabGroup[] = []
   for (const group of getOrderedTabGroups(groups, inputs.tabGroupLayout)) {
     const groupTabs = inputs.unifiedTabs.filter((tab) => tab.groupId === group.id)
+    // Phones never show guest terminal tabs; the origin workspace already shows the pane.
     const visibleOrder = getGroupVisibleTabOrder(
       group,
       groupTabs,
@@ -189,7 +190,7 @@ export function buildMobileSessionGroupProjection(
       browserIds,
       new Set(),
       true
-    )
+    ).filter((item) => item.type !== 'terminal-guest')
     if (visibleOrder.length === 0) {
       continue
     }

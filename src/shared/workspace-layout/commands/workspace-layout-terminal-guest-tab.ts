@@ -5,6 +5,7 @@ import type { CommandOf, LayoutContext } from '../workspace-layout-command-types
 import { drawnTabOpen, withSendersGroup } from './workspace-layout-content-commands'
 import type { WorkspaceLayoutModel } from '../workspace-layout-model'
 import { placeContentTab } from './workspace-layout-tab-commands'
+import { isSameGuestPane } from '../tab-groups/terminal-guest-ref'
 
 export function openTerminalGuestTab(
   model: WorkspaceLayoutModel,
@@ -21,7 +22,7 @@ export function openTerminalGuestTab(
   }
   const workspace = model.workspaces[key]
   const shown = workspace?.tabs.find(
-    (tab) => tab.kind === 'terminal-guest' && tab.guestOf?.ptyId === guestOf.ptyId
+    (tab) => tab.kind === 'terminal-guest' && isSameGuestPane(tab.guestOf, guestOf)
   )
   if (shown) {
     return applied(model, { tabId: shown.id })

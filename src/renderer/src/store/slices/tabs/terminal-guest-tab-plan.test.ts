@@ -4,7 +4,7 @@ import { planTerminalGuestOpen } from './terminal-guest-tab-plan'
 
 const guestOf = { workspace: 'origin', tabId: 't', leafId: 'l', ptyId: 'pty-1' }
 
-function guest(id: string, ptyId: string): Tab {
+function guest(id: string, leafId: string, ptyId = 'pty-1'): Tab {
   return {
     id,
     entityId: id,
@@ -16,7 +16,7 @@ function guest(id: string, ptyId: string): Tab {
     color: null,
     sortOrder: 0,
     createdAt: 0,
-    guestOf: { ...guestOf, ptyId }
+    guestOf: { ...guestOf, leafId, ptyId }
   }
 }
 
@@ -25,13 +25,18 @@ describe('planTerminalGuestOpen', () => {
     expect(planTerminalGuestOpen('origin', [], guestOf)).toEqual({ kind: 'refuse' })
   })
 
-  it('shows the existing tab for the same pty', () => {
-    const tabs = [guest('a', 'pty-2'), guest('b', 'pty-1')]
+  it('shows the existing tab for the same origin pane', () => {
+    const tabs = [guest('a', 'other-leaf'), guest('b', 'l')]
     expect(planTerminalGuestOpen('dest', tabs, guestOf)).toEqual({ kind: 'show', tabId: 'b' })
   })
 
-  it('creates when no guest tab holds the pty', () => {
-    expect(planTerminalGuestOpen('dest', [guest('a', 'pty-2')], guestOf)).toEqual({
+  it('shows the existing tab after the origin pane got a new pty id', () => {
+    const tabs = [guest('b', 'l', 'pty-before-restart')]
+    expect(planTerminalGuestOpen('dest', tabs, guestOf)).toEqual({ kind: 'show', tabId: 'b' })
+  })
+
+  it('creates when no guest tab shows the origin pane', () => {
+    expect(planTerminalGuestOpen('dest', [guest('a', 'other-leaf')], guestOf)).toEqual({
       kind: 'create'
     })
   })

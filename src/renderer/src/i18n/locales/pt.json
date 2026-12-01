@@ -1262,7 +1262,9 @@
       "remotePreviewUnavailable": "Nenhuma pré-visualização para esta sessão remota — abra o espaço de trabalho para ver o terminal.",
       "focusWorktree": "Abrir worktree",
       "close": "Fechar",
-      "previewUnavailable": "Nenhuma visualização disponível — abra o espaço de trabalho para visualizar este agente."
+      "previewUnavailable": "Nenhuma visualização disponível — abra o espaço de trabalho para visualizar este agente.",
+      "streamDisplaced": "Este terminal está sendo exibido em outra visualização.",
+      "showHere": "Exibir aqui"
     },
     "filters": {
       "remove": "Remover filtro {{label}}",

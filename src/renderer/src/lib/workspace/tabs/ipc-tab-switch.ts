@@ -68,11 +68,11 @@ export function activateCyclableTab(store: AppStoreState, next: TypeCyclableTab)
       store.activateTab?.(next.tabId)
     }
     store.setActiveTabType('simulator', worktreeId)
-  } else if (next.type === 'agent-session') {
+  } else if (next.type === 'agent-session' || next.type === 'terminal-guest') {
     if (next.tabId) {
       store.activateTab?.(next.tabId)
     }
-    store.setActiveTabType('agent-session', worktreeId)
+    store.setActiveTabType(next.type, worktreeId)
   } else {
     // setActiveFile selects the entity; activateTab disambiguates its split copy.
     store.setActiveFile(next.id)

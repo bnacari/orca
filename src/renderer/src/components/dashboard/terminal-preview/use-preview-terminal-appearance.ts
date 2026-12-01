@@ -15,7 +15,7 @@ import { buildPreviewAppearanceOptions } from '@/components/standalone-terminal/
 import { syncPreviewTerminalLigatures } from '@/components/standalone-terminal/rendering/preview-terminal-ligatures'
 
 /** The preview terminal's theme and live appearance, applied without reconnecting the PTY. */
-export function useTerminalGuestAppearance(terminalRef: RefObject<Terminal | null>) {
+export function usePreviewTerminalAppearance(terminalRef: RefObject<Terminal | null>) {
   const settings = useAppStore((state) => state.settings)
   const terminalFontLoadKey = usePluginFontLoadKey(settings?.terminalFontFamily)
   const systemPrefersDark = useSystemPrefersDark()
