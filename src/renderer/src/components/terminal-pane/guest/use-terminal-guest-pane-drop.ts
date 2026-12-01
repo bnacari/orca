@@ -33,11 +33,22 @@ export function useTerminalGuestPaneDrop(controller: TerminalPaneCloseController
     [managerRef, paneTransportsRef, tabId, worktreeId]
   )
   const resolveExternalPaneDropTarget = useCallback<PaneExternalDropResolver>(
-    (args) =>
-      resolveTabStripDropTarget(args) ??
-      (guestOfPane(args.sourcePaneId)
+    (args) => {
+      const tabStrip = resolveTabStripDropTarget(args)
+      const guestOf = guestOfPane(args.sourcePaneId)
+      const guest = guestOf
         ? resolveGuestDropTarget({ x: args.clientX, y: args.clientY }, { workspace: worktreeId })
-        : null),
+        : null
+      // TEMP-DEBUG guest drop
+      console.info('[guest-drop]', {
+        tabStrip: Boolean(tabStrip),
+        guestOf,
+        guest: guest?.guestWorkspaceId ?? null,
+        under: document.elementFromPoint(args.clientX, args.clientY)?.className ?? null,
+        worktreeId
+      })
+      return tabStrip ?? guest
+    },
     [guestOfPane, resolveTabStripDropTarget, worktreeId]
   )
   const commitGuestDrop = useCallback(
