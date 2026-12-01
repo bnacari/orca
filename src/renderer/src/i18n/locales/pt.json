@@ -1262,9 +1262,7 @@
       "remotePreviewUnavailable": "Nenhuma pré-visualização para esta sessão remota — abra o espaço de trabalho para ver o terminal.",
       "focusWorktree": "Abrir worktree",
       "close": "Fechar",
-      "previewUnavailable": "Nenhuma visualização disponível — abra o espaço de trabalho para visualizar este agente.",
-      "streamDisplaced": "Este terminal está sendo exibido em outra visualização.",
-      "showHere": "Exibir aqui"
+      "previewUnavailable": "Nenhuma visualização disponível — abra o espaço de trabalho para visualizar este agente."
     },
     "filters": {
       "remove": "Remover filtro {{label}}",
@@ -25985,14 +25983,6 @@
       "decline": "Não, obrigado",
       "failed": "Não foi possível ativar a sincronização de tema do Claude Code",
       "failedDescription": "Ative-a nas Configurações."
-    },
-    "guest": {
-      "ended": "Terminal encerrado",
-      "closeTab": "Fechar aba",
-      "refusedRemoteHost": "Não foi possível exibir este terminal lá: um dos workspaces roda em um host remoto.",
-      "refusedOtherHost": "Não foi possível exibir este terminal lá: os workspaces rodam em hosts diferentes.",
-      "refusedWslMove": "Não foi possível exibir este terminal lá enquanto uma migração do WSL está em andamento.",
-      "refused": "Não foi possível exibir este terminal nesse workspace."
     }
   },
   "fileExplorer": {

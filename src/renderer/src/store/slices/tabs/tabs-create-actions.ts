@@ -117,7 +117,6 @@ export function createTabsCreateActions(
           ...(executionHostId ? { executionHostId } : {}),
           contentType,
           ...(init?.agentSessionAgent ? { agentSessionAgent: init.agentSessionAgent } : {}),
-          ...(init?.guestOf ? { guestOf: init.guestOf } : {}),
           label:
             init?.label ??
             (contentType === 'terminal' ? `Terminal ${existingTabs.length + 1}` : id),

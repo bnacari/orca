@@ -131,7 +131,6 @@ export function renderFolderWorkspaceOption(args: {
       data-worktree-host-identity={folderWorktreeIdentity}
       data-worktree-row-key={folderWorktreeIdentity}
       data-worktree-lineage-drop-row=""
-      data-workspace-guest-drop-target=""
       {...(vItem
         ? {
             'data-worktree-virtual-row': true,

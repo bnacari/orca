@@ -21,7 +21,7 @@ export function beginPaneDragFromPointerDown(
   let startY = 0
   let activePointerId: number | null = null
 
-  if ((e.button ?? 0) !== 0 || e.ctrlKey || callbacks.getPanes().size < 1) {
+  if ((e.button ?? 0) !== 0 || e.ctrlKey || callbacks.getPanes().size < 2) {
     return null
   }
   e.preventDefault()

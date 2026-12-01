@@ -442,7 +442,6 @@ describe('TabBar lazy create-menu and hidden tab-bar isolation', () => {
       activeTabEntityId: terminalId,
       activeTabContentType: 'terminal',
       activeTabIsStructured: false,
-      activeTabGuestOf: null,
       showsSplitLanding: false
     })
     groupsFindSpy.mockClear()
@@ -502,7 +501,6 @@ describe('TabBar lazy create-menu and hidden tab-bar isolation', () => {
       activeTabEntityId: 'session-1',
       activeTabContentType: 'agent-session',
       activeTabIsStructured: true,
-      activeTabGuestOf: null,
       showsSplitLanding: false
     })
 
@@ -522,7 +520,6 @@ describe('TabBar lazy create-menu and hidden tab-bar isolation', () => {
       activeTabEntityId: null,
       activeTabContentType: null,
       activeTabIsStructured: false,
-      activeTabGuestOf: null,
       showsSplitLanding: true
     })
   })

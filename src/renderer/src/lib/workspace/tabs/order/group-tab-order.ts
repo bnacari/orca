@@ -1,15 +1,14 @@
 import {
   toVisibleTabType,
   type Tab,
-  type TabGroup,
-  type WorkspaceVisibleTabType
+  type TabGroup
 } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
 import { workspaceEditorFiles } from '@/store/slices/editor/tabs/workspace-editor-files'
 import type { AppState } from '../../../../store/types'
 import { reconcileTabOrder } from './reconcile-tab-order'
 
 export type VisibleTabRef = {
-  type: WorkspaceVisibleTabType
+  type: 'terminal' | 'editor' | 'agent-session' | 'browser' | 'simulator'
   id: string
   tabId?: string
 }
@@ -47,10 +46,6 @@ export function getGroupVisibleTabOrder(
     if (tab.contentType === 'simulator') {
       return simulatorTabIds.has(tab.id) ? { type: 'simulator', id: tab.id, tabId: tab.id } : null
     }
-    if (tab.contentType === 'terminal-guest') {
-      // Self-backed like a room; mobile projections drop it because phones never show guests.
-      return { type: 'terminal-guest', id: tab.id, tabId: tab.id }
-    }
     if (tab.contentType === 'agent-session' || tab.contentType === 'room') {
       // Structured chat and room tabs are self-backed: the unified tab is the entity, so none can be stale.
       return { type: 'agent-session', id: tab.entityId, tabId: tab.id }
@@ -74,8 +69,7 @@ export function getGroupVisibleTabOrder(
       editor: new Set<string>(),
       browser: new Set<string>(),
       simulator: new Set<string>(),
-      'agent-session': new Set<string>(),
-      'terminal-guest': new Set<string>()
+      'agent-session': new Set<string>()
     }
     const result: VisibleTabRef[] = []
     for (const unifiedId of group.tabOrder) {
@@ -104,14 +98,12 @@ export function getGroupVisibleTabOrder(
   const browserIds: string[] = []
   const simulatorIds: string[] = []
   const agentSessionIds: string[] = []
-  const guestIds: string[] = []
   const idsByType = {
     terminal: terminalIds,
     editor: editorIds,
     browser: browserIds,
     simulator: simulatorIds,
-    'agent-session': agentSessionIds,
-    'terminal-guest': guestIds
+    'agent-session': agentSessionIds
   }
   for (const tab of [...declaredTabs, ...groupTabs]) {
     const visibleId = visibleIdOf(tab)
@@ -127,8 +119,7 @@ export function getGroupVisibleTabOrder(
         editor: 1,
         browser: 2,
         simulator: 3,
-        'agent-session': 4,
-        'terminal-guest': 5
+        'agent-session': 4
       } as const
       if (priority[ref.type] > priority[existing.type]) {
         continue
@@ -145,8 +136,7 @@ export function getGroupVisibleTabOrder(
     terminalIds,
     editorIds,
     browserIds,
-    // The tab strip reconciles guests with simulators and rooms; keep the same slot.
-    [...simulatorIds, ...guestIds],
+    simulatorIds,
     agentSessionIds
   ).flatMap((visibleId) => {
     const ref = refByVisibleId.get(visibleId)

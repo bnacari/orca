@@ -105,11 +105,6 @@ export function activateTabNumberShortcut(index: number): boolean {
     return true
   }
 
-  if (target.contentType === 'terminal-guest') {
-    store.setActiveTabType('terminal-guest', worktreeId)
-    return true
-  }
-
   if (target.contentType === 'simulator') {
     store.setActiveTab(target.id)
     store.setActiveTabType('simulator', worktreeId)

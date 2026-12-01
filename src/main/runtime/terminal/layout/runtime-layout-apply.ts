@@ -26,7 +26,6 @@ export type WindowLayoutCommand =
         | { browserTabId: string }
         | { type: 'replaceTabContent' }
         | { type: 'moveTabToWorkspace' }
-        | { type: 'openTerminalGuestTab' }
         | { type: 'renameEditorFiles' }
         | { type: 'setDefaultTabsApplied' | 'applyDefaultTabs' }
       ))
@@ -52,21 +51,12 @@ export async function applyWindowLayoutCommand(
   if (
     isWslMoveWorkspaceSessionFrozen(command.workspace) ||
     // Refuse a dropped target write before source gives up its tab.
-    (command.type === 'moveTabToWorkspace' &&
-      isWslMoveWorkspaceSessionFrozen(command.toWorkspace)) ||
-    (command.type === 'openTerminalGuestTab' &&
-      isWslMoveWorkspaceSessionFrozen(command.guestOf.workspace))
+    (command.type === 'moveTabToWorkspace' && isWslMoveWorkspaceSessionFrozen(command.toWorkspace))
   ) {
     return { ok: false, code: 'wsl_move_in_progress' }
   }
   if (command.type === 'moveTabToWorkspace') {
     return moveTabToWorkspace(store, hostIdsFor, command, run)
-  }
-  if (command.type === 'openTerminalGuestTab') {
-    const refused = guestTabHostRefusal(hostIdsFor, command)
-    if (refused) {
-      return refused
-    }
   }
   if (command.type === 'renameEditorFiles' && command.alsoIn) {
     return renameEditorFilesInWorkspaces(store, hostIdsFor, command)
@@ -156,23 +146,6 @@ export async function applyWindowLayoutCommand(
     { type: 'closePane', workspace, tabId, leafId, userPaneClose: true },
     holders
   )
-}
-
-/** A guest tab only mirrors a pane across workspaces one local partition holds; the layout never crosses partitions. */
-function guestTabHostRefusal(
-  hostIdsFor: (worktreeId: string, tabId: string | null) => ExecutionHostId[],
-  command: CommandOf<'openTerminalGuestTab'>
-): Extract<LayoutApplyReply, { ok: false }> | null {
-  const [from] = hostIdsFor(command.guestOf.workspace, null)
-  const [to] = hostIdsFor(command.workspace, null)
-  if (
-    !from ||
-    !to ||
-    [from, to].some((hostId) => parseExecutionHostId(hostId)?.kind === 'runtime')
-  ) {
-    return { ok: false, code: 'host_not_owned' }
-  }
-  return from === to ? null : { ok: false, code: 'other_partition' }
 }
 
 /** Rename in each tab's routed partition in one durable write; untitled reports the same refusal codes as renameTab. */

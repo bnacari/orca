@@ -31,6 +31,7 @@ import type { LayoutEditorView } from '../../../../../shared/workspace-layout/ed
 import type { EditorTabContentType } from '@/store/slices/editor/tabs/editor-tab-content-type'
 import type {
   CommandOf,
+  EditorFileRename,
   GroupSide,
   LayoutApplyReply,
   LayoutCommandResult,
@@ -99,7 +100,6 @@ export type WindowLayoutCommand =
     }
   | { type: 'openBrowserPage' | 'closeBrowserPage'; browserTabId: string; pageId: string }
   | Omit<CommandOf<'replaceTabContent'>, 'workspace'>
-  | Omit<CommandOf<'openTerminalGuestTab'>, 'workspace'>
   | {
       type: 'setBrowserTabProfile'
       browserTabId: string
@@ -158,7 +158,11 @@ export type WindowLayoutCommand =
       groupId: string
       file?: LayoutEditorFile
     }
-  | Omit<CommandOf<'renameEditorFiles'>, 'workspace'>
+  | {
+      type: 'renameEditorFiles'
+      renames: EditorFileRename[]
+      alsoIn?: { workspace: string; renames: EditorFileRename[] }[]
+    }
   | {
       type: 'sleep'
       tabId: string
@@ -208,7 +212,6 @@ function drawnTabHolds(worktreeId: string, command: WindowLayoutCommand): DrawnT
     case 'setBrowserTabProfile':
     case 'openAgentSessionTab':
     case 'openSimulatorTab':
-    case 'openTerminalGuestTab':
     case 'openRoomTab':
     case 'openEditorTab':
     case 'promotePreviewTab':

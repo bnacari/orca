@@ -7,7 +7,7 @@ import type { PersistedClientHostedBrowserPage } from '../workspace-session/clie
 import type { ClosedTerminalPanesByPaneKey } from './terminal-surfaces/closed-terminal-panes'
 import type { ClosedTerminalTabTombstone } from './terminal-surfaces/closed-terminal-tab-tombstones'
 import type { ExecutionHostId } from '../execution-host/execution-host'
-import type { TabContentType, TabGroupLayoutNode, TerminalGuestRef } from './tab-groups/tab-types'
+import type { TabContentType, TabGroupLayoutNode } from './tab-groups/tab-types'
 import type { TerminalGrid, TerminalPaneLayoutNode, TerminalTab } from './terminal-tab-types'
 import type { PersistedOpenFile } from '../workspace-session/workspace-session-state-types'
 import type { BrowserWorkspace } from '../browser/workspaces/browser-workspace-types'
@@ -45,10 +45,7 @@ export type LayoutTerminalTab = LayoutTabFields & {
   panes: LayoutTerminalPanes
 }
 
-export type LayoutContentTab = LayoutTabFields & {
-  kind: Exclude<TabContentType, 'terminal'>
-  guestOf?: TerminalGuestRef
-}
+export type LayoutContentTab = LayoutTabFields & { kind: Exclude<TabContentType, 'terminal'> }
 
 export type LayoutTab = LayoutTerminalTab | LayoutContentTab
 

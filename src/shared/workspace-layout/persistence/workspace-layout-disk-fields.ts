@@ -148,7 +148,6 @@ const ENTRY_FIELDS = {
   sortOrder: TAB_ORDER,
   isPreview: tab('isPreview'),
   agentSessionAgent: tab('agentSessionAgent'),
-  guestOf: tab('guestOf'),
   lastFocusedAt: own('view', 'lastFocusedAt')
 } as const
 

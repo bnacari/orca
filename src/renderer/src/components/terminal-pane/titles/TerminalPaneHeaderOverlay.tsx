@@ -196,7 +196,7 @@ export default function TerminalPaneHeaderOverlay({
                   {title}
                 </button>
               ) : null}
-              {!isChromeless && (
+              {paneCount > 1 && !isChromeless && (
                 <div
                   className="pane-title-drag-handle"
                   aria-hidden="true"

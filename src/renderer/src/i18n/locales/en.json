@@ -24902,9 +24902,7 @@
       "previewUnavailable": "No preview available — open the workspace to view this agent.",
       "remotePreviewUnavailable": "No preview for this remote session — open the workspace to view the terminal.",
       "focusWorktree": "Open worktree",
-      "close": "Close",
-      "streamDisplaced": "This terminal is showing in another view.",
-      "showHere": "Show here"
+      "close": "Close"
     },
     "filters": {
       "remove": "Remove {{label}} filter",
@@ -25801,14 +25799,6 @@
       "decline": "No thanks",
       "failed": "Could not turn on Claude Code theme sync",
       "failedDescription": "Turn it on in Settings."
-    },
-    "guest": {
-      "ended": "Terminal ended",
-      "closeTab": "Close tab",
-      "refusedRemoteHost": "Can't show this terminal there: one of the workspaces runs on a remote host.",
-      "refusedOtherHost": "Can't show this terminal there: the workspaces run on different hosts.",
-      "refusedWslMove": "Can't show this terminal there while a WSL move is in progress.",
-      "refused": "Couldn't show this terminal in that workspace."
     }
   },
   "fileExplorer": {

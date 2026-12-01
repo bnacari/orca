@@ -133,21 +133,6 @@ function buildWorkspaceLayoutApplySchema() {
     split: NewGroupSplit
   })
 
-  /** A tab in the destination `workspace` that shows the terminal pane `guestOf` names. */
-  const OpenTerminalGuestTabCommand = z.object({
-    type: z.literal('openTerminalGuestTab'),
-    workspace,
-    newTabId: z.string().min(1),
-    guestOf: z.object({
-      workspace: z.string().min(1),
-      tabId: z.string().min(1),
-      leafId: z.string().min(1),
-      ptyId: z.string().min(1)
-    }),
-    groupId: z.string().min(1).optional(),
-    createdAt: z.number().int().nonnegative().optional()
-  })
-
   /** Move restored editor tabs to the window-resolved owning workspace, preserving proposed IDs (F42). */
   const MoveTabToWorkspaceCommand = z.object({
     type: z.literal('moveTabToWorkspace'),
@@ -219,7 +204,6 @@ function buildWorkspaceLayoutApplySchema() {
       OpenAgentSessionTabCommand,
       PromotePreviewTabCommand,
       OpenSimulatorTabCommand,
-      OpenTerminalGuestTabCommand,
       OpenRoomTabCommand,
       MoveTabToWorkspaceCommand,
       RenameEditorFilesCommand,

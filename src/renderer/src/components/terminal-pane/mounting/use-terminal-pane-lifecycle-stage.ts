@@ -1,7 +1,6 @@
 import { useTerminalPaneStoreActions } from '../controller/use-terminal-pane-store-actions'
 import { useTerminalPaneLifecycle } from '../controller/use-terminal-pane-lifecycle'
 import type { TerminalPaneCloseController } from '../layout/close/use-terminal-pane-close-actions'
-import { useTerminalGuestPaneDrop } from '../guest/use-terminal-guest-pane-drop'
 
 export function useTerminalPaneLifecycleStage(controller: TerminalPaneCloseController) {
   const {
@@ -16,6 +15,7 @@ export function useTerminalPaneLifecycleStage(controller: TerminalPaneCloseContr
     dispatchNotification,
     effectiveMacOptionAsAlt,
     detachPaneToNewTab,
+    handleExternalPaneDrop,
     initialLayoutRef,
     isActive,
     isActiveRef,
@@ -43,6 +43,7 @@ export function useTerminalPaneLifecycleStage(controller: TerminalPaneCloseContr
     requestOpenLinksInAppPreference,
     requestTerminalLinkAction,
     settleTabStartupCommand,
+    resolveExternalPaneDropTarget,
     setCacheTimerStartedAt,
     setExpandedPane,
     setPaneCount,
@@ -70,8 +71,6 @@ export function useTerminalPaneLifecycleStage(controller: TerminalPaneCloseContr
     handlePaneProcessDied
   } = controller
   const { consumeSuppressedPtyExit, isPtyShutdownPending } = useTerminalPaneStoreActions()
-  const { resolveExternalPaneDropTarget, handleExternalPaneDrop } =
-    useTerminalGuestPaneDrop(controller)
 
   const mount = useTerminalPaneLifecycle({
     tabId,

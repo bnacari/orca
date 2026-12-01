@@ -159,12 +159,8 @@
   color: rgba(255, 255, 255, 0.45);
 }
 
-.pane-drag-handle {
+.has-multiple-panes .pane-drag-handle {
   pointer-events: auto;
-}
-
-.pane-drag-handle:hover {
-  opacity: 0.6;
 }
 
 .has-multiple-panes .pane-drag-handle:hover {

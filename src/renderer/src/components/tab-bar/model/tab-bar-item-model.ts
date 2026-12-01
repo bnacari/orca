@@ -1,3 +1,7 @@
+import {
+  projectedStructuredChatTabSavedName,
+  type StructuredChatTabNames
+} from '@/runtime/native-chat/naming/structured-chat-tab-name'
 import type { BrowserWorkspace } from '../../../../../shared/browser/workspaces/browser-workspace-types'
 import type { GitFileStatus } from '../../../../../shared/git/status/git-status-types'
 import type {
@@ -42,8 +46,6 @@ export type TabBarItem =
   | { type: 'simulator'; id: string; unifiedTabId: string; isPinned: boolean; data: Tab }
   /** A bot group's room, drawn from its unified tab alone like the simulator. */
   | { type: 'room'; id: string; unifiedTabId: string; isPinned: boolean; data: Tab }
-  /** Another workspace's terminal pane, drawn from its unified tab alone like the room. */
-  | { type: 'terminal-guest'; id: string; unifiedTabId: string; isPinned: boolean; data: Tab }
   | {
       type: 'agent-session'
       id: string
@@ -86,6 +88,41 @@ export function getTabDragLabel(
   )
 }
 
+export function getTabLayoutSignature(
+  item: TabBarItem,
+  {
+    generatedTitlesEnabled,
+    isExpanded,
+    status,
+    chatNames
+  }: {
+    generatedTitlesEnabled: boolean
+    isExpanded: boolean
+    status?: string | null
+    chatNames: StructuredChatTabNames
+  },
+  t?: Translate
+): string {
+  const label = tabItemLabel(
+    item,
+    generatedTitlesEnabled,
+    item.type === 'agent-session'
+      ? projectedStructuredChatTabSavedName(item.data, chatNames)
+      : null,
+    t
+  )
+  if (item.type === 'terminal') {
+    return `${item.type}:${item.id}:${item.isPinned}:${isExpanded}:${Boolean(item.data.color)}:${label}`
+  }
+  if (item.type === 'browser') {
+    return `${item.type}:${item.id}:${item.isPinned}:${item.data.loading}:${Boolean(item.data.loadError)}:${label}`
+  }
+  if (item.type === 'editor') {
+    return `${item.type}:${item.id}:${item.isPinned}:${item.data.isDirty}:${item.data.isPreview}:${item.data.externalMutation ?? ''}:${status ?? ''}:${label}`
+  }
+  return `${item.type}:${item.id}:${item.isPinned}:${label}`
+}
+
 export function createUnifiedTabLookup(tabs: readonly Tab[], groupId: string): Map<string, Tab> {
   const lookup = new Map<string, Tab>()
   for (const tab of tabs) {
@@ -107,7 +144,6 @@ export function buildOrderedTabItems({
   browserTabIds,
   simulatorTabIds,
   roomTabIds = [],
-  guestTabIds = [],
   agentSessionTabIds,
   terminalMap,
   editorMap,
@@ -121,7 +157,6 @@ export function buildOrderedTabItems({
   browserTabIds: string[]
   simulatorTabIds: string[]
   roomTabIds?: string[]
-  guestTabIds?: string[]
   agentSessionTabIds: string[]
   terminalMap: Map<string, TerminalTab & { unifiedTabId?: string }>
   editorMap: Map<string, OpenFile & { tabId?: string }>
@@ -134,7 +169,7 @@ export function buildOrderedTabItems({
     terminalIds,
     editorFileIds,
     browserTabIds,
-    [...simulatorTabIds, ...roomTabIds, ...guestTabIds],
+    [...simulatorTabIds, ...roomTabIds],
     agentSessionTabIds
   )
   const items: TabBarItem[] = []
@@ -176,11 +211,7 @@ export function buildOrderedTabItems({
       continue
     }
     const recordless = unifiedTabByVisibleId.get(id)
-    if (
-      recordless?.contentType === 'simulator' ||
-      recordless?.contentType === 'room' ||
-      recordless?.contentType === 'terminal-guest'
-    ) {
+    if (recordless?.contentType === 'simulator' || recordless?.contentType === 'room') {
       items.push({
         type: recordless.contentType,
         id,
@@ -245,13 +276,40 @@ export function findActiveVisibleTabId(
       // Structured-chat callers pass their unified tab ID; the background terminal’s activeTabId cannot identify this item.
       return active.activeTabType === 'agent-session' && item.id === active.activeTabId
     }
-    if (item.type === 'terminal-guest') {
-      return active.activeTabType === 'terminal-guest' && item.id === active.activeTabId
-    }
     return (
       (active.activeTabType === 'editor' || active.activeTabType === 'simulator') &&
       active.activeFileId === item.id
     )
   })
   return activeItem?.id ?? null
+}
+
+export function buildTabStripLayoutKey(
+  items: readonly TabBarItem[],
+  generatedTitlesEnabled: boolean,
+  expandedPaneByTabId: Record<string, boolean>,
+  statusByRelativePath: Map<string, string>,
+  chatNames: StructuredChatTabNames,
+  t?: Translate
+): string {
+  return items
+    .map((item) =>
+      getTabLayoutSignature(
+        item,
+        {
+          generatedTitlesEnabled,
+          chatNames,
+          isExpanded: expandedPaneByTabId[item.id] === true,
+          status:
+            item.type === 'editor'
+              ? getPathDecoration(
+                  statusByRelativePath,
+                  normalizeRelativePath(item.data.relativePath)
+                )
+              : null
+        },
+        t
+      )
+    )
+    .join('\u001f')
 }

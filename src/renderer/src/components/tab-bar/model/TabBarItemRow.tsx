@@ -235,25 +235,6 @@ function TabBarItemRow({
       />
     )
   }
-  if (item.type === 'terminal-guest') {
-    return (
-      <SortableTab
-        {...sortableTabProps}
-        tab={{
-          id: item.id,
-          worktreeId,
-          title: item.data.label,
-          customTitle: item.data.customLabel,
-          color: item.data.color
-        }}
-        agent={null}
-        isExpanded={false}
-        onActivate={actions.activateAgentSession}
-        onToggleExpand={() => {}}
-        canSplitTerminal={false}
-      />
-    )
-  }
   if (item.type === 'room') {
     return (
       <SortableTab
