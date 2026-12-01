@@ -84,14 +84,21 @@ export function openTerminalGuestTab(
     return plan.tabId
   }
   const newTabId = createBrowserUuid()
-  const draw = (): void => showGuestTab(worktreeId, guestOf, newTabId, label)
+  const draw = (tabId: string): void => showGuestTab(worktreeId, guestOf, tabId, label)
   const sent = sendLayoutCommandToOwner(
     worktreeId,
     { type: 'openTerminalGuestTab', newTabId, guestOf },
-    { apply: draw, asToday: draw, refused: (code) => toast.error(guestRefusalMessage(code)) }
+    {
+      // Main may have deduped to a tab it already holds.
+      apply: (result) => draw(result.tabId ?? newTabId),
+      asToday: () => draw(newTabId),
+      refused: (code) => toast.error(guestRefusalMessage(code))
+    }
   )
+  // Not sent: a paired server's workspace, which has no route for this command; a window-only tab would not exist there.
   if (!sent) {
-    draw()
+    toast.error(guestRefusalMessage('host_not_owned'))
+    return null
   }
   return newTabId
 }

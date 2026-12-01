@@ -56,6 +56,7 @@ export function usePreviewTerminalConnection(options: PreviewTerminalConnectionO
     let isDisplaced = false
     // The displacing view's claim replaced this one's in main; its unsubscribe released it.
     let claimLostToDisplacement = false
+    let displacedDuringConnect = false
     let standalone: StandaloneTerminal | null = null
     let terminal: Terminal | null = null
     let gridClaim: ReturnType<typeof createPreviewGridClaim> | null = null
@@ -98,7 +99,10 @@ export function usePreviewTerminalConnection(options: PreviewTerminalConnectionO
         live,
         onDone: () => {
           boxFit.schedule()
-          onDone?.()
+          // A stale callback must not re-claim, resync or ack for a view that was disposed or displaced meanwhile.
+          if (!disposed && !isDisplaced) {
+            onDone?.()
+          }
         }
       })
     }
@@ -108,15 +112,7 @@ export function usePreviewTerminalConnection(options: PreviewTerminalConnectionO
         pendingLivePayloads.push(payload)
         return
       }
-      writeReplayed(
-        payload.data,
-        () => {
-          if (!disposed && !isDisplaced) {
-            void previewApi.ack(ptyId, payload.bytes)
-          }
-        },
-        true
-      )
+      writeReplayed(payload.data, () => void previewApi.ack(ptyId, payload.bytes), true)
     }
 
     const replayConnection = (
@@ -163,13 +159,12 @@ export function usePreviewTerminalConnection(options: PreviewTerminalConnectionO
         refreshAgain = false
         // Why: sustained output can overflow every capture; delay retries so recovery cannot spin two serializations per event-loop turn.
         writeReplayed('', () => {
-          if (disposed || retryTimer) {
-            return
+          if (!retryTimer) {
+            retryTimer = setTimeout(() => {
+              retryTimer = null
+              void setup(true)
+            }, RESYNC_RETRY_DELAY_MS)
           }
-          retryTimer = setTimeout(() => {
-            retryTimer = null
-            void setup(true)
-          }, RESYNC_RETRY_DELAY_MS)
         })
       } else if (refreshAgain) {
         refreshAgain = false
@@ -200,11 +195,10 @@ export function usePreviewTerminalConnection(options: PreviewTerminalConnectionO
       standalone = null
       terminal = null
       terminalRef.current = null
-      // A displaced view must not end the stream the view that displaced it now reads.
-      if (!isDisplaced) {
+      // Only the owner ends the stream: a displaced or already-released view must not end the one another view now reads.
+      if (releasePreviewStream(ptyId, viewer)) {
         void previewApi.unsubscribe(ptyId)
       }
-      releasePreviewStream(ptyId, viewer)
     }
     const markGone = (): void => {
       isGone = true
@@ -221,6 +215,7 @@ export function usePreviewTerminalConnection(options: PreviewTerminalConnectionO
         return
       }
       refreshInFlight = true
+      displacedDuringConnect = false
       // Why: a failed or absent transport must show the unavailable message, not a blank view.
       const connection = await previewApi
         .connect(ptyId, { scrollbackRows: optionsRef.current.snapshotScrollbackRows })
@@ -230,7 +225,8 @@ export function usePreviewTerminalConnection(options: PreviewTerminalConnectionO
         return
       }
       if (!connection?.snapshot) {
-        markGone()
+        // Main ended this connect because another view displaced it, not because the terminal ended.
+        void (displacedDuringConnect ? setup(true) : markGone())
         return
       }
       if (isGone) {
@@ -254,6 +250,7 @@ export function usePreviewTerminalConnection(options: PreviewTerminalConnectionO
     const viewer: PreviewStreamViewer = {
       onDisplaced: () => {
         isDisplaced = true
+        displacedDuringConnect = true
         claimLostToDisplacement = true
         refreshAgain = false
         pendingLivePayloads.length = 0
